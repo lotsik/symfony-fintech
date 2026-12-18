@@ -1,0 +1,53 @@
+parameters:
+    level: max
+    # Only src: tests drown in mixed from json_decode at max level, and for shipmonk
+    # a call from tests alone must not count as usage.
+    paths:
+        - src/
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+        # DQL and SQL accept only strings written in code; values go through setParameter().
+        literalString: true
+
+    ignoreErrors:
+        # DTOs are created and read by the Symfony Serializer, which shipmonk cannot see.
+        -
+            identifier: shipmonk.deadMethod
+            path: src/DTO/*
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadProperty.neverRead
+            path: src/DTO/*
+            reportUnmatched: false
+        # The OTP delivery contract is called by the service through the interface.
+        -
+            identifier: shipmonk.deadMethod
+            path: src/Gateway/*/CreditOtpSender*.php
+            reportUnmatched: false
+    shipmonkDeadCode:
+        detect:
+            deadEnumCases: false
+    phpat:
+        show_rule_names: true
+    exceptions:
+        implicitThrows: false
+        checkedExceptionClasses:
+            - DomainException
+        check:
+            missingCheckedExceptionInThrows: true
+            tooWideThrowType: true
+            # an implementation must not throw more than the interface declares
+            throwTypeCovariance: true
+
+services:
+    -
+        class: App\Tests\Architecture\ArchitectureRules
+        tags:
+            - phpat.test
+
+rules:
+    - App\Tests\PHPStan\PublicSetterEntityRule
+    - App\Tests\PHPStan\EmptyConstructorEntityRule
+    - App\Tests\PHPStan\ReturnFromServiceEntityRule

@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:8000
+
+### Get current client
+GET {{baseUrl}}/client
+Authorization: Basic 1 111
+
+### Create client
+POST {{baseUrl}}/client/create
+Content-Type: application/json
+
+{
+  "firstName": "Ivan",
+  "lastName": "Smirnov",
+  "patronymic": "Andreevich"
+}
+
+### Create credit request
+POST {{baseUrl}}/credit/create
+Authorization: Basic 1 111
+Content-Type: application/json
+
+{
+  "duration": 30,
+  "amount": 10000,
+  "paymentMethod": "card"
+}
+
+### Get active credit request
+GET {{baseUrl}}/credit
+Authorization: Basic 1 111
+
+### Retry OTP delivery for the active credit
+POST {{baseUrl}}/credit/otp
+Authorization: Basic 1 111
+Content-Type: application/json

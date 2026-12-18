@@ -1,0 +1,29 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    container_name: symfony-fintech
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - .:/app
+    working_dir: /app
+    restart: always
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PHP_IDE_CONFIG: "serverName=symfony-fintech"
+      APP_DEBUG: "${APP_DEBUG:-1}"
+      XDEBUG_MODE: "${XDEBUG_MODE:-debug}"
+    ports:
+      - "8000:8000"
+    command: ["/bin/sh", "-c", "mkdir -p /app/data && chmod 775 /app/data && composer install --no-interaction && php -S 0.0.0.0:8000 -t public/"]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s

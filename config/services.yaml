@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+when@dev:
+    services:
+        App\Fixtures\:
+            resource: '../fixtures/'
+            autowire: true
+            autoconfigure: true
+
+when@test:
+    services:
+        App\Fixtures\:
+            resource: '../fixtures/'
+            autowire: true
+            autoconfigure: true
+
+        App\Gateway\Domain\CreditOtpSenderInterface:
+            class: App\Tests\Gateway\CreditOtpSenderMock
